@@ -43,10 +43,7 @@ import com.greatmancode.tools.configuration.Config;
 import com.greatmancode.tools.configuration.ConfigurationManager;
 import com.greatmancode.tools.interfaces.caller.ServerCaller;
 import com.greatmancode.tools.language.LanguageManager;
-import com.greatmancode.tools.utils.FeatherBoard;
-import com.greatmancode.tools.utils.Metrics;
 import com.greatmancode.tools.utils.Tools;
-import com.greatmancode.tools.utils.Updater;
 import org.json.simple.parser.ParseException;
 
 import java.io.IOException;
@@ -78,9 +75,7 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
     private boolean databaseInitialized = false;
     private boolean currencyInitialized = false;
     private static boolean initialized = false;
-    private Metrics metrics = null;
     private Config mainConfig = null;
-    private Updater updater;
     //Default values
     private DisplayFormat displayFormat = null;
     private double holdings = 0.0;
@@ -111,19 +106,8 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
             languageManager = new LanguageManager(serverCaller, serverCaller.getDataFolder(), "lang.yml");
             loadLanguage();
             serverCaller.setCommandPrefix(languageManager.getString("command_prefix"));
-            if (!(getServerCaller() instanceof UnitTestServerCaller)) {
-                try {
-                    metrics = new Metrics("Craftconomy", this.getServerCaller().getPluginVersion(), serverCaller);
-                } catch (IOException e) {
-                    this.getLogger().log(Level.SEVERE, String.format(getLanguageManager().getString("metric_start_error"), e.getMessage()));
-                }
-            }
-            if (getMainConfig().getBoolean("System.CheckNewVersion") && (serverCaller instanceof BukkitServerCaller)) {
-                updater = new Updater(serverCaller, 35564, Updater.UpdateType.NO_DOWNLOAD, false);
-                if (updater.getResult() == Updater.UpdateResult.UPDATE_AVAILABLE) {
-                    sendConsoleMessage(Level.WARNING, getLanguageManager().parse("running_old_version", updater.getLatestName()));
-                }
-            }
+            // Paper 1.21.1 port: MCStats Metrics and the BukkitDev Updater
+            // (dead external services) are no longer started.
             sendConsoleMessage(Level.INFO, "Loading listeners.");
             serverCaller.getLoader().getEventManager().registerEvents(this, new EventManager());
             sendConsoleMessage(Level.INFO, "Loading commands");
@@ -153,7 +137,7 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
 
 
             getServerCaller().registerPermission("craftconomy.money.log.others");
-            addFeatherboardSupport();
+            // Paper 1.21.1 port: FeatherBoard/MVdWPlaceholderAPI support removed (dead service).
             initialized = true;
         }
     }
@@ -179,9 +163,7 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
         databaseInitialized = false;
         currencyInitialized = false;
         initialized = false;
-        metrics = null;
         mainConfig = null;
-        updater = null;
         //Default values
         displayFormat = null;
         holdings = 0.0;
@@ -458,15 +440,7 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
      * @param value The value of the entry
      */
     public void addMetricsGraph(String title, String value) {
-        if (metrics != null) {
-            Metrics.Graph graph = metrics.createGraph(title);
-            graph.addPlotter(new Metrics.Plotter(value) {
-                @Override
-                public int getValue() {
-                    return 1;
-                }
-            });
-        }
+        // Paper 1.21.1 port: MCStats Metrics removed; kept as a no-op for callers.
     }
 
     /**
@@ -483,10 +457,7 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
      * Start Metrics.
      */
     public void startMetrics() {
-        if (metrics != null) {
-            getLogger().info("Starting Metrics.");
-            metrics.start();
-        }
+        // Paper 1.21.1 port: MCStats Metrics removed; kept as a no-op for callers.
     }
 
     /**
@@ -506,14 +477,6 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
         }
     }
 
-    /**
-     * Get the version Checker.
-     *
-     * @return The version checker. May return null if the system is disabled in the config.yml
-     */
-    public Updater getVersionChecker() {
-        return updater;
-    }
 
     /**
      * Retrieve the Event manager.
@@ -1012,21 +975,6 @@ public class Common implements com.greatmancode.tools.interfaces.Common {
      */
     private void alertOldDbVersion(int currentVersion, int newVersion) {
         Common.getInstance().sendConsoleMessage(Level.INFO, "Your database is out of date! (Version " + currentVersion + "). Updating it to Revision " + newVersion + ".");
-    }
-
-    private void addFeatherboardSupport() {
-        if (getServerCaller() instanceof BukkitServerCaller && getServerCaller().isPluginEnabled("MVdWPlaceholderAPI")) {
-            FeatherBoard.registerPlaceHolder(getServerCaller().getLoader(), "cc3money", new FeatherBoard.FeatherBoardReplaceEvent() {
-
-                @Override
-                public String getResult(String username, boolean isOnline) {
-                    if (getAccountManager().exist(username, false)) {
-                        return format(null, getCurrencyManager().getDefaultCurrency(), getAccountManager().getAccount(username, false).getBalance("default", getCurrencyManager().getDefaultCurrency().getName()), getDisplayFormat());
-                    }
-                    return "";
-                }
-            });
-        }
     }
 
 }

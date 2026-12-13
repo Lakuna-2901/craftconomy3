@@ -19,9 +19,10 @@
 
 name: Craftconomy3
 main: com.greatmancode.craftconomy3.tools.interfaces.BukkitLoader
-version: ${version}
+version: ${project.version}
+api-version: '1.21'
 author: Greatman
-softdepends: [MVdWPlaceholderAPI]
+softdepend: [Vault]
 commands:
     money:
       description: Check / Distribute currency.

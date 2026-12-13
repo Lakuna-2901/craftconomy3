@@ -33,7 +33,7 @@ System:
     #Available values: Long, small, majoronly, sign
     DisplayMode: long
 
-  CheckNewVersion: true
+  CheckNewVersion: false
   Case-sentitive: false
   CreateOnLogin: false
 

@@ -19,4 +19,4 @@
 
 main-class: com.greatmancode.craftconomy3.Common
 name: Craftconomy3
-version: ${version} ${BUILD_TAG}
+version: ${project.version}

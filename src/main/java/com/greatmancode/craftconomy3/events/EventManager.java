@@ -24,7 +24,6 @@ import com.greatmancode.tools.events.interfaces.EventHandler;
 import com.greatmancode.tools.events.interfaces.Listener;
 import com.greatmancode.tools.events.playerEvent.PlayerJoinEvent;
 import com.greatmancode.tools.events.playerEvent.PreJoinEvent;
-import com.greatmancode.tools.utils.Updater;
 
 /**
  * This class contains code shared for events.
@@ -38,10 +37,7 @@ public class EventManager implements Listener {
      */
     @EventHandler
     public void playerJoinEvent(PlayerJoinEvent event) {
-        if (Common.getInstance().getMainConfig().getBoolean("System.CheckNewVersion") && Common.getInstance().getServerCaller().getPlayerCaller().isOp(event.getP().getName()) && Common.getInstance().getVersionChecker().getResult() == Updater.UpdateResult.UPDATE_AVAILABLE) {
-            Common.getInstance().getServerCaller().getPlayerCaller().sendMessage(event.getP().getName(), "{{DARK_CYAN}}Craftconomy is out of date! New version is " + Common.getInstance().getVersionChecker().getLatestName());
-        }
-
+        // Paper 1.21.1 port: BukkitDev Updater join notice removed (dead service).
     }
 
     @EventHandler

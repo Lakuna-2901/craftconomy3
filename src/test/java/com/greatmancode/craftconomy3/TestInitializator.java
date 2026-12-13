@@ -79,13 +79,12 @@ public class TestInitializator {
     private void setupMySQL() {
         HikariConfig config = new HikariConfig();
         config.setMaximumPoolSize(10);
-        config.setDataSourceClassName("com.mysql.jdbc.jdbc2.optional.MysqlDataSource");
+        config.setDataSourceClassName("com.mysql.cj.jdbc.MysqlDataSource");
         config.addDataSourceProperty("serverName", Common.getInstance().getMainConfig().getString("System.Database.Address"));
         config.addDataSourceProperty("port", Common.getInstance().getMainConfig().getString("System.Database.Port"));
         config.addDataSourceProperty("databaseName", Common.getInstance().getMainConfig().getString("System.Database.Db"));
         config.addDataSourceProperty("user", Common.getInstance().getMainConfig().getString("System.Database.Username"));
         config.addDataSourceProperty("password", Common.getInstance().getMainConfig().getString("System.Database.Password"));
-        config.addDataSourceProperty("autoDeserialize", true);
         config.setConnectionTimeout(5000);
         HikariDataSource db = new HikariDataSource(config);
         Connection connection = null;

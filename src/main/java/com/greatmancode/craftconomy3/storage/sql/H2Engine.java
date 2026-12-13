@@ -36,7 +36,7 @@ public class H2Engine extends SQLStorageEngine {
         config.setMaximumPoolSize(Common.getInstance().getMainConfig().getInt("System.Database.Poolsize"));
         config.setDataSourceClassName("org.h2.jdbcx.JdbcDataSource");
         config.addDataSourceProperty("user", "sa");
-        config.addDataSourceProperty("url", "jdbc:h2:file:"+new File(Common.getInstance().getServerCaller().getDataFolder().getPath(), "database").getAbsolutePath()+";MV_STORE=FALSE");
+        config.addDataSourceProperty("url", "jdbc:h2:file:"+new File(Common.getInstance().getServerCaller().getDataFolder().getPath(), "database").getAbsolutePath()+";MODE=MySQL;NON_KEYWORDS=VALUE");
         config.setConnectionTimeout(5000);
         db = new HikariDataSource(config);
         this.tablePrefix = Common.getInstance().getMainConfig().getString("System.Database.Prefix");
